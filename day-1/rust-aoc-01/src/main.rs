@@ -12,7 +12,7 @@ fn read_file() -> String {
     let mut buf = String::new();
     let _ = file.read_to_string(&mut buf);
 
-    return buf;
+    buf
 }
 
 fn parse_input(buf: &String) -> Vec<i32> {
@@ -36,42 +36,20 @@ fn create_hash_map(data: &Vec<i32>) -> HashMap<i32, i32> {
 }
 
 fn get_entries_tuple(freq_map: &HashMap<i32, i32>) -> Vec<(&i32, &i32)> {
-    let entries: Vec<(&i32, &i32)> = freq_map.iter().collect();
-    return entries;
+    let mut entries: Vec<_> = freq_map.iter().collect();
+    entries.sort_by(|a, b| b.1.cmp(a.1));
+
+    entries
 }
 
-fn most_frequent(entries: &Vec<(&i32, &i32)>) {
-    let mut to_desc = entries.clone();
-    to_desc.sort_by(|a, b| b.1.cmp(a.1));
-
-    let most_frequent_nums: Vec<i32> = to_desc.into_iter().take(3).map(|(&key, _)| key).collect();
-
-    let mut total_more_frequent = 1;
-    for i in 0..most_frequent_nums.len() {
-        total_more_frequent *= most_frequent_nums[i];
-    }
-
-    println!(
-        "Multiplication of most frequent IDs: {}",
-        total_more_frequent
-    );
+fn most_frequent(entries: &[(&i32, &i32)]) {
+    let total: i32 = entries.iter().take(3).map(|&(&key, _)| key).product();
+    println!("Multiplication of most frequent IDs: {}", total);
 }
 
-fn less_frequent(entries: &Vec<(&i32, &i32)>) {
-    let mut to_asc = entries.clone();
-    to_asc.sort_by(|a, b| a.1.cmp(b.1));
-
-    let less_frequent_nums: Vec<i32> = to_asc.into_iter().take(3).map(|(&key, _)| key).collect();
-
-    let mut total_less_frequent = 1;
-    for i in 0..less_frequent_nums.len() {
-        total_less_frequent *= less_frequent_nums[i];
-    }
-
-    println!(
-        "Multiplication of less frequent IDs: {}",
-        total_less_frequent
-    );
+fn less_frequent(entries: &[(&i32, &i32)]) {
+    let total: i32 = entries.iter().rev().take(3).map(|&(&key, _)| key).product();
+    println!("Multiplication of less frequent IDs: {}", total);
 }
 
 fn main() {
@@ -80,6 +58,9 @@ fn main() {
     let freq_map = create_hash_map(&data);
     let entries = get_entries_tuple(&freq_map);
 
+    // Part 1
     most_frequent(&entries);
+
+    // Part 2
     less_frequent(&entries);
 }
