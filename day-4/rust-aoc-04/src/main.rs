@@ -10,7 +10,7 @@ fn read_file() -> String {
     };
 
     let mut buf = String::new();
-    let _ = file.read_to_string(&mut buf);
+    file.read_to_string(&mut buf).expect("could not read file");
 
     buf
 }
@@ -22,10 +22,9 @@ fn parse_input(buf: &str) -> Vec<&str> {
 fn count_line_operation(line: &str) -> usize {
     let mut total_op = 0;
 
-    let line_len = line.len();
     let total_question_marks = line.chars().filter(|&chr| chr == '?').count();
 
-    if total_question_marks == line_len {
+    if total_question_marks == line.len() {
         total_op += 1;
     } else {
         let mut unique_colors = line
@@ -102,12 +101,12 @@ mod tests {
 
     #[test]
     fn test_count_line_operation() {
-        assert_eq!(count_line_operation(&"rgbrgbrgbr"), 3);
-        assert_eq!(count_line_operation(&"?rv"), 2);
-        assert_eq!(count_line_operation(&"o??v???y"), 5);
-        assert_eq!(count_line_operation(&"??bg?v??"), 4);
-        assert_eq!(count_line_operation(&"??b?????"), 1);
-        assert_eq!(count_line_operation(&"???"), 1);
+        assert_eq!(count_line_operation("rgbrgbrgbr"), 3);
+        assert_eq!(count_line_operation("?rv"), 2);
+        assert_eq!(count_line_operation("o??v???y"), 5);
+        assert_eq!(count_line_operation("??bg?v??"), 4);
+        assert_eq!(count_line_operation("??b?????"), 1);
+        assert_eq!(count_line_operation("???"), 1);
     }
 
     #[test]
@@ -119,7 +118,7 @@ mod tests {
             ??b?????\n\
             ???";
 
-        let lines = parse_input(&sample);
+        let lines = parse_input(sample);
         let total: usize = lines.iter().map(|line| count_line_operation(line)).sum();
 
         assert_eq!(total, 16);
