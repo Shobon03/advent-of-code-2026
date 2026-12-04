@@ -10,7 +10,7 @@ fn read_file() -> String {
     };
 
     let mut buf = String::new();
-    let _ = file.read_to_string(&mut buf);
+    file.read_to_string(&mut buf).expect("could not read file");
 
     buf
 }
@@ -42,14 +42,12 @@ fn get_entries_tuple(freq_map: &HashMap<i32, i32>) -> Vec<(&i32, &i32)> {
     entries
 }
 
-fn most_frequent(entries: &[(&i32, &i32)]) {
-    let total: i32 = entries.iter().take(3).map(|&(&key, _)| key).product();
-    println!("Multiplication of most frequent IDs: {}", total);
+fn most_frequent(entries: &[(&i32, &i32)]) -> i32 {
+    entries.iter().take(3).map(|&(&key, _)| key).product()
 }
 
-fn less_frequent(entries: &[(&i32, &i32)]) {
-    let total: i32 = entries.iter().rev().take(3).map(|&(&key, _)| key).product();
-    println!("Multiplication of less frequent IDs: {}", total);
+fn less_frequent(entries: &[(&i32, &i32)]) -> i32 {
+    entries.iter().rev().take(3).map(|&(&key, _)| key).product()
 }
 
 fn main() {
@@ -59,8 +57,33 @@ fn main() {
     let entries = get_entries_tuple(&freq_map);
 
     // Part 1
-    most_frequent(&entries);
+    println!("Total: {}", most_frequent(&entries));
 
     // Part 2
-    less_frequent(&entries);
+    println!("Total: {}", less_frequent(&entries));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn sample_freq_map() -> HashMap<i32, i32> {
+        create_hash_map(&vec![
+            57, 57, 55, 57, 76, 78, 57, 45, 43, 78, 43, 76, 43, 78, 57, 45, 57, 76, 43, 43, 76,
+        ])
+    }
+
+    #[test]
+    fn test_most_frequent_ids() {
+        let freq_map = sample_freq_map();
+        let entries = get_entries_tuple(&freq_map);
+        assert_eq!(most_frequent(&entries), 186276);
+    }
+
+    #[test]
+    fn test_less_frequent_ids() {
+        let freq_map = sample_freq_map();
+        let entries = get_entries_tuple(&freq_map);
+        assert_eq!(less_frequent(&entries), 193050);
+    }
 }
