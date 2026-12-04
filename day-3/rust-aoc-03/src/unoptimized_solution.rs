@@ -26,7 +26,7 @@ fn parse_input(buf: &String) -> Vec<String> {
     };
 }
 
-fn count_simple_squares(data: &Vec<String>) {
+fn count_simple_squares(data: &Vec<String>) -> usize {
     let mut p1 = 0;
     let mut curr_line_idx = 0;
     let mut total_squares = 0;
@@ -57,10 +57,10 @@ fn count_simple_squares(data: &Vec<String>) {
         }
     }
 
-    println!("Total squares: {}", total_squares);
+    total_squares
 }
 
-fn count_rotated_squares(data: &Vec<String>) {
+fn count_rotated_squares(data: &Vec<String>) -> usize {
     let mut p1 = 0;
     let mut curr_line_idx = 0;
     let mut total_squares = 0;
@@ -126,18 +126,88 @@ fn count_rotated_squares(data: &Vec<String>) {
         }
     }
 
-    println!("Total squares: {}", total_squares);
+    total_squares
 }
 
-pub fn count_unoptimized() {
+pub fn main() {
     println!("\nStarting unoptimized solution...");
 
     let buf = read_file();
     let data = parse_input(&buf);
 
     // Part 1
-    count_simple_squares(&data);
+    println!("Total squares: {}", count_simple_squares(&data));
 
     // Part 2
-    count_rotated_squares(&data);
+    println!("Total squares: {}", count_rotated_squares(&data));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn simple_squares(map: &str) -> usize {
+        let data = parse_input(&map.to_string());
+        count_simple_squares(&data)
+    }
+
+    fn rotated_squares(map: &str) -> usize {
+        let data = parse_input(&map.to_string());
+        count_rotated_squares(&data)
+    }
+
+    #[test]
+    fn test_count_simple_squares() {
+        let map = "#...#\n\
+            .....\n\
+            .....\n\
+            .....\n\
+            #...#";
+        assert_eq!(simple_squares(map), 1);
+
+        let map = "#...#..\n\
+            .......\n\
+            ..#...#\n\
+            .......\n\
+            #...#..\n\
+            .......\n\
+            ..#...#";
+        assert_eq!(simple_squares(map), 2);
+
+        let map = "#.#.#\n\
+            .....\n\
+            #.#.#\n\
+            .....\n\
+            #.#.#";
+        assert_eq!(simple_squares(map), 5);
+
+        let map = "#####\n\
+            #####\n\
+            #####\n\
+            #####\n\
+            #####";
+        assert_eq!(simple_squares(map), 30);
+    }
+
+    #[test]
+    fn test_count_rotated_squares() {
+        let map = ".#.\n\
+            #.#\n\
+            .#.";
+        assert_eq!(rotated_squares(map), 1);
+
+        let map = "#.#.#\n\
+            .....\n\
+            #.#.#\n\
+            .....\n\
+            #.#.#";
+        assert_eq!(rotated_squares(map), 6);
+
+        let map = "#####\n\
+            #####\n\
+            #####\n\
+            #####\n\
+            #####";
+        assert_eq!(rotated_squares(map), 50);
+    }
 }

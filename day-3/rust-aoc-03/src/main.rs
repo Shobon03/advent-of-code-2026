@@ -1,7 +1,6 @@
 mod unoptimized_solution;
 
 use std::{fs::File, io::Read, path::Path};
-use unoptimized_solution::count_unoptimized;
 
 const FILENAME: &str = "input";
 
@@ -13,7 +12,7 @@ fn read_file() -> String {
     };
 
     let mut buf = String::new();
-    let _ = file.read_to_string(&mut buf);
+    file.read_to_string(&mut buf).expect("could not read file");
 
     buf
 }
@@ -40,7 +39,12 @@ fn parse_input(buf: &String) -> (usize, usize, Vec<u8>, Vec<(usize, usize)>) {
     (width, height, grid, trees)
 }
 
-fn count_simple_squares(width: usize, height: usize, grid: &Vec<u8>, trees: &Vec<(usize, usize)>) {
+fn count_simple_squares(
+    width: usize,
+    height: usize,
+    grid: &Vec<u8>,
+    trees: &Vec<(usize, usize)>,
+) -> usize {
     let mut total_squares = 0;
 
     for (i, &(r1, c1)) in trees.iter().enumerate() {
@@ -61,10 +65,15 @@ fn count_simple_squares(width: usize, height: usize, grid: &Vec<u8>, trees: &Vec
         }
     }
 
-    println!("Total squares: {}", total_squares);
+    total_squares
 }
 
-fn count_rotated_squares(width: usize, height: usize, grid: &Vec<u8>, trees: &Vec<(usize, usize)>) {
+fn count_rotated_squares(
+    width: usize,
+    height: usize,
+    grid: &Vec<u8>,
+    trees: &Vec<(usize, usize)>,
+) -> usize {
     let mut total_squares = 0;
 
     for (i, &(r1, c1)) in trees.iter().enumerate() {
@@ -90,7 +99,7 @@ fn count_rotated_squares(width: usize, height: usize, grid: &Vec<u8>, trees: &Ve
         }
     }
 
-    println!("Total squares: {}", total_squares);
+    total_squares
 }
 
 fn main() {
@@ -98,11 +107,87 @@ fn main() {
     let (width, height, grid, trees) = parse_input(&buf);
 
     // Part 1
-    count_simple_squares(width, height, &grid, &trees);
+    println!(
+        "Total: {}",
+        count_simple_squares(width, height, &grid, &trees)
+    );
 
     // Part 2
-    count_rotated_squares(width, height, &grid, &trees);
+    println!(
+        "Total: {}",
+        count_rotated_squares(width, height, &grid, &trees)
+    );
 
     // For unoptimized, initial solution:
     // count_unoptimized();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn simple_squares(map: &str) -> usize {
+        let (width, height, grid, trees) = parse_input(&map.to_string());
+        count_simple_squares(width, height, &grid, &trees)
+    }
+
+    fn rotated_squares(map: &str) -> usize {
+        let (width, height, grid, trees) = parse_input(&map.to_string());
+        count_rotated_squares(width, height, &grid, &trees)
+    }
+
+    #[test]
+    fn test_count_simple_squares() {
+        let map = "#...#\n\
+            .....\n\
+            .....\n\
+            .....\n\
+            #...#";
+        assert_eq!(simple_squares(map), 1);
+
+        let map = "#...#..\n\
+            .......\n\
+            ..#...#\n\
+            .......\n\
+            #...#..\n\
+            .......\n\
+            ..#...#";
+        assert_eq!(simple_squares(map), 2);
+
+        let map = "#.#.#\n\
+            .....\n\
+            #.#.#\n\
+            .....\n\
+            #.#.#";
+        assert_eq!(simple_squares(map), 5);
+
+        let map = "#####\n\
+            #####\n\
+            #####\n\
+            #####\n\
+            #####";
+        assert_eq!(simple_squares(map), 30);
+    }
+
+    #[test]
+    fn test_count_rotated_squares() {
+        let map = ".#.\n\
+            #.#\n\
+            .#.";
+        assert_eq!(rotated_squares(map), 1);
+
+        let map = "#.#.#\n\
+            .....\n\
+            #.#.#\n\
+            .....\n\
+            #.#.#";
+        assert_eq!(rotated_squares(map), 6);
+
+        let map = "#####\n\
+            #####\n\
+            #####\n\
+            #####\n\
+            #####";
+        assert_eq!(rotated_squares(map), 50);
+    }
 }
