@@ -10,7 +10,7 @@ fn read_file() -> String {
     };
 
     let mut buf = String::new();
-    let _ = file.read_to_string(&mut buf);
+    file.read_to_string(&mut buf).expect("could not read file");
 
     buf
 }
@@ -19,7 +19,7 @@ fn parse_input(buf: &String) -> Vec<char> {
     buf.trim_matches(['\r', '\n']).chars().collect()
 }
 
-fn count_steps(path: &Vec<char>) {
+fn count_steps(path: &Vec<char>) -> usize {
     let mut tracks_deque: VecDeque<char> = "roygbv".chars().into_iter().map(|x| x).collect();
 
     tracks_deque.rotate_left(1);
@@ -40,10 +40,10 @@ fn count_steps(path: &Vec<char>) {
         }
     }
 
-    println!("Total steps: {}", total_steps);
+    total_steps
 }
 
-fn get_longest_path(original_path: &Vec<char>) {
+fn get_longest_path(original_path: &Vec<char>) -> usize {
     // Longest optimal path r -> v -> v -> g -> y -> o
     let mut counts = [('r', 0), ('v', 0), ('b', 0), ('g', 0), ('y', 0), ('o', 0)];
     for &chr in original_path {
@@ -57,7 +57,7 @@ fn get_longest_path(original_path: &Vec<char>) {
         .flat_map(|(chr, total)| repeat_n(chr, total))
         .collect();
 
-    count_steps(&new_path);
+    count_steps(&new_path)
 }
 
 fn main() {
@@ -65,8 +65,31 @@ fn main() {
     let original_path = parse_input(&buf);
 
     // Part 1
-    count_steps(&original_path);
+    println!("Total steps: {}", count_steps(&original_path));
 
     // Part 2
-    get_longest_path(&original_path);
+    println!("Total steps: {}", get_longest_path(&original_path));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_count_steps() {
+        assert_eq!(count_steps(&"roygbv".chars().collect()), 11);
+        assert_eq!(count_steps(&"vbgyor".chars().collect()), 30);
+        assert_eq!(count_steps(&"vvvvvv".chars().collect()), 35);
+    }
+
+    #[test]
+    fn test_longest_step() {
+        assert_eq!(get_longest_path(&"rybryb".chars().collect()), 32);
+        assert_eq!(get_longest_path(&"vrvbvg".chars().collect()), 33);
+        assert_eq!(get_longest_path(&"groovyyoyo".chars().collect()), 55);
+        assert_eq!(
+            get_longest_path(&"roygbvroygbvroygbv".chars().collect()),
+            103
+        );
+    }
 }
