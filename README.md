@@ -18,3 +18,5 @@ My solutions to Advent of Code - 2026 edition.
     - [Rust](./day-7/rust-aoc-07/src/main.rs)
 - [Day 8](./day-8)
     - [Rust](./day-8/rust-aoc-08/src/main.rs)
+- [Day 9](./day-9)
+    - [Rust](./day-9/rust-aoc-09/src/main.rs)
